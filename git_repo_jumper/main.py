@@ -8,14 +8,16 @@ from git_repo_jumper.storage.git_client.subprocess import SubprocessGitClient
 from git_repo_jumper.storage.git_info_cache.json import JsonGitInfoCache
 
 
-app = typer.Typer(help='Git Repository Jumper', invoke_without_command=True)
-
-
 # Dependency composition (Composition Root)
 _config_storage   = YamlConfigStorage()
 _git_client       = SubprocessGitClient()
 _git_info_storage = JsonGitInfoCache()
-_service          = GitRepoService(_config_storage, _git_client, _git_info_storage)
+_service          = GitRepoService(
+    _config_storage, _git_client, _git_info_storage
+)
+
+
+app = typer.Typer(help='Git Repository Jumper', invoke_without_command=True)
 
 
 @app.callback()

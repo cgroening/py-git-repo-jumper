@@ -45,6 +45,11 @@ exclude = [
     "venv",
     "**/node_modules",
 ]
+reportUnannotatedClassAttribute = "none"
+reportUnusedCallResult = "none"
+reportCallInDefaultInitializer = "none"
+reportImplicitOverride = "none"
+reportMissingTypeStubs = "none"
 
 [project.scripts]
 rjump = "git_repo_jumper.main:main"
