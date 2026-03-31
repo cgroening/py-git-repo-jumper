@@ -44,20 +44,38 @@ class Config:
     example_mode: bool = False
 
 
+@dataclass(slots=True, frozen=True)
+class ColumnWidthConfig:
+    """
+    Column width configuration with a minimum width and an optional maximum.
+
+    Attributes
+    ----------
+    min : int
+        The minimum width of the column.
+    max : int | None
+        The absolute maximum width. The column will never exceed this value.
+    """
+    min: int
+    max: int | None = None
+
+
 @dataclass(slots=True)
 class RepoSelectorColumnWidths:
     """
     Maximum column widths for the repository selector UI (e.g. fuzzy finder).
     """
-    name: int = 20
-    current_branch_name: int = 15
-    status: int = 10
-    github_repo_name: int = 20
+    name: int | ColumnWidthConfig = 20
+    current_branch_name: int | ColumnWidthConfig = 15
+    status: int | ColumnWidthConfig = 10
+    github_repo_name: int | ColumnWidthConfig = 20
 
 
     def total(self) -> int:
         """Returns the total width of all columns combined."""
-        return sum(getattr(self, f.name) for f in fields(self))
+        def min_width(v: int | ColumnWidthConfig) -> int:
+            return v.min if isinstance(v, ColumnWidthConfig) else v
+        return sum(min_width(getattr(self, f.name)) for f in fields(self))
 
 
 @dataclass(slots=True, frozen=True)

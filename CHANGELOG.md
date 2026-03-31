@@ -9,7 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-–
+- Column widths in `repo-selector-column-widths` now support an extended format with `min` and `max` values (e.g. `current_branch_name: {min: 10, max: 12}`), in addition to the existing plain integer format - `min` sets the minimum width, `max` caps the column so it never exceeds that value. Both is possible now:
+  ```yaml
+  repo-selector-column-widths:
+    current_branch_name: 14
+  ```
+  and
+  ```yaml
+  repo-selector-column-widths:
+    current_branch_name:
+      min: 10
+      max: 14
+  ```
 
 ### Changed
 

@@ -8,13 +8,15 @@ from rich.progress import (
 )
 from rich.table import Table
 from InquirerPy import inquirer
-from InquirerPy import get_style  # type: ignore
+from InquirerPy.utils import get_style  # type: ignore
 from InquirerPy.base.control import Choice
 from git_repo_jumper.cli.output import (
     print_custom_panel, print_error, print_warning, str_with_fixed_width
 )
 from git_repo_jumper.cli.column_widths import ColumnConfig, ColumnWidthsAdjuster
-from git_repo_jumper.domain.models import Config, Repo, GitInfo
+from git_repo_jumper.domain.models import (
+    Config, Repo, GitInfo, ColumnWidthConfig
+)
 from git_repo_jumper.domain.errors import (
     ConfigNotFoundError, ConfigParseError, SelectedRepoPathSaveError,
     ConfiguredGitToolNotFoundError, GitInfoCacheError
@@ -322,6 +324,17 @@ class SelectCommand:
         priority columns are shrunk first. The priorities for shrinking differ
         from those for stretching.
         """
+        def min_width(value: int | ColumnWidthConfig) -> int:
+            """Returns the minimum width for a column based on the config."""
+            return value.min if isinstance(value, ColumnWidthConfig) else value
+
+        def cap(value: int | ColumnWidthConfig, computed_max: int) -> int:
+            """Caps the computed max width based on the config if max is set."""
+            if isinstance(value, ColumnWidthConfig) and value.max is not None:
+                return min(value.max, computed_max)
+            return computed_max
+
+
         max_widths = self._calculate_max_column_widths()
 
         # Fixed-width overhead: star prefix (2) + 3 separators ' │ ' (3 each)
@@ -333,30 +346,40 @@ class SelectCommand:
         column_headers = self._COLUMN_HEADERS
         column_config = {
             'name': ColumnConfig(
-                min_width=col_widths.name,
-                max_width=max(max_widths['name'], len(column_headers['name'])),
+                min_width=min_width(col_widths.name),
+                max_width=cap(
+                    col_widths.name,
+                    max(max_widths['name'], len(column_headers['name']))
+                ),
                 stretch_priority=2, shrink_priority=4,
             ),
             'current_branch_name': ColumnConfig(
-                min_width=col_widths.current_branch_name,
-                max_width=max(
-                    max_widths['current_branch_name'],
-                    len(column_headers['current_branch_name'])
+                min_width=min_width(col_widths.current_branch_name),
+                max_width=cap(
+                    col_widths.current_branch_name,
+                    max(
+                        max_widths['current_branch_name'],
+                        len(column_headers['current_branch_name'])
+                    )
                 ),
                 stretch_priority=2, shrink_priority=2,
             ),
             'status': ColumnConfig(
-                min_width=col_widths.status,
-                max_width=max(
-                    max_widths['status'], len(column_headers['status'])
+                min_width=min_width(col_widths.status),
+                max_width=cap(
+                    col_widths.status,
+                    max(max_widths['status'], len(column_headers['status']))
                 ),
                 stretch_priority=1, shrink_priority=3,
             ),
             'github_repo_name': ColumnConfig(
-                min_width=col_widths.github_repo_name,
-                max_width=max(
-                    max_widths['github_repo_name'],
-                    len(column_headers['github_repo_name'])
+                min_width=min_width(col_widths.github_repo_name),
+                max_width=cap(
+                    col_widths.github_repo_name,
+                    max(
+                        max_widths['github_repo_name'],
+                        len(column_headers['github_repo_name'])
+                    )
                 ),
                 stretch_priority=3, shrink_priority=1,
             ),
@@ -478,7 +501,9 @@ class SelectCommand:
                 print_error(str(e))
                 sys.exit(1)
             except Exception as e:
-                print_error(f'Unexpected error while opening git tool: {str(e)}')
+                print_error(
+                    f'Unexpected error while opening git tool: {str(e)}'
+                )
                 sys.exit(1)
 
     def _store_selected_repo_path(self, path: str) -> None:

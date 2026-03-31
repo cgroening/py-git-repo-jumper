@@ -89,10 +89,13 @@ github-username: yourusername
 # Column widths for the repository selector (fuzzy finder).
 # The available width is first distributed to meet these minimum values.
 # If the content of a column exceeds its configured width, the column
-# is automatically expanded to fit if extra space is available.
+# is automatically expanded to fit if extra space is available until the
+# max value is reached - if given.
 repo-selector-column-widths:
   name: 30
-  current_branch_name: 14
+  current_branch_name:
+    min: 10
+    max: 14
   status: 6
   github_repo_name: 20
 

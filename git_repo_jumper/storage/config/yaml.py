@@ -1,7 +1,7 @@
 import yaml
 from pathlib import Path
 from git_repo_jumper.domain.models import (
-    Config, Repo, RepoSelectorColumnWidths, GitInfo
+    Config, Repo, RepoSelectorColumnWidths, ColumnWidthConfig, GitInfo
 )
 from git_repo_jumper.domain.errors import ConfigNotFoundError, ConfigParseError
 from git_repo_jumper.storage.config.base import BaseConfigStorage
@@ -103,14 +103,32 @@ class YamlConfigStorage(BaseConfigStorage):
 
         default_widths = RepoSelectorColumnWidths()
 
+        def parse_width(
+            value: object, default: int | ColumnWidthConfig
+        ) -> int | ColumnWidthConfig:
+            if isinstance(value, int):
+                return value
+            if isinstance(value, dict) and isinstance(value.get('min'), int):
+                return ColumnWidthConfig(
+                    min=value['min'],
+                    max=value.get('max', None),
+                )
+            return default
+
         return RepoSelectorColumnWidths(
-            name=column_widths_raw.get('name', default_widths.name),
-            current_branch_name=column_widths_raw.get(
-                'current_branch_name', default_widths.current_branch_name
+            name=parse_width(
+                column_widths_raw.get('name'), default_widths.name
             ),
-            status=column_widths_raw.get('status', default_widths.status),
-            github_repo_name=column_widths_raw.get(
-                'github_repo_name', default_widths.github_repo_name
+            current_branch_name=parse_width(
+                column_widths_raw.get('current_branch_name'),
+                default_widths.current_branch_name
+            ),
+            status=parse_width(
+                column_widths_raw.get('status'), default_widths.status
+            ),
+            github_repo_name=parse_width(
+                column_widths_raw.get('github_repo_name'),
+                default_widths.github_repo_name
             )
         )
 

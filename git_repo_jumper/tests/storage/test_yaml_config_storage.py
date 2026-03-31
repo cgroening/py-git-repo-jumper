@@ -1,7 +1,9 @@
 import pytest
 from git_repo_jumper.storage.config.yaml import YamlConfigStorage
 from git_repo_jumper.domain.errors import ConfigNotFoundError, ConfigParseError
-from git_repo_jumper.domain.models import RepoSelectorColumnWidths
+from git_repo_jumper.domain.models import (
+    RepoSelectorColumnWidths, ColumnWidthConfig
+)
 
 
 class TestYamlConfigStorageLoadConfig:
@@ -117,3 +119,26 @@ class TestParseRepoSelectorColumnWidths:
         )
         assert result.current_branch_name == defaults.current_branch_name
         assert result.github_repo_name == defaults.github_repo_name
+
+    def test_parses_min_and_max(self):
+        result = YamlConfigStorage._parse_repo_selector_column_widths(
+            {'current_branch_name': {'min': 10, 'max': 12}}
+        )
+        assert isinstance(result.current_branch_name, ColumnWidthConfig)
+        assert result.current_branch_name.min == 10
+        assert result.current_branch_name.max == 12
+
+    def test_parses_min_without_max(self):
+        result = YamlConfigStorage._parse_repo_selector_column_widths(
+            {'current_branch_name': {'min': 10}}
+        )
+        assert isinstance(result.current_branch_name, ColumnWidthConfig)
+        assert result.current_branch_name.min == 10
+        assert result.current_branch_name.max is None
+
+    def test_invalid_dict_without_min_falls_back_to_default(self):
+        defaults = RepoSelectorColumnWidths()
+        result = YamlConfigStorage._parse_repo_selector_column_widths(
+            {'current_branch_name': {'max': 12}}
+        )
+        assert result.current_branch_name == defaults.current_branch_name
