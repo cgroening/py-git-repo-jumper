@@ -21,7 +21,7 @@ from git_repo_jumper.domain.errors import (
     ConfigNotFoundError, ConfigParseError, SelectedRepoPathSaveError,
     ConfiguredGitToolNotFoundError, GitInfoCacheError
 )
-from git_repo_jumper.services.repository import GitRepoService
+from git_repo_jumper.services.git_repo import GitRepoService
 
 
 console = Console()

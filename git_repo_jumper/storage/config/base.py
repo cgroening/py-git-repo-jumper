@@ -10,7 +10,7 @@ class BaseConfigStorage(ABC):
 
 
     def set_config_path(self, config_path: Path | str | None) -> None:
-        """Set the path to the configuration file if provided is not None."""
+        """Sets the path to the configuration file if provided and not None."""
         if not config_path:
             return
 

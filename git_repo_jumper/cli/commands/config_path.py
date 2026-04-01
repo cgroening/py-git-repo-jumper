@@ -6,7 +6,7 @@ from git_repo_jumper.domain.models import Config
 from git_repo_jumper.domain.errors import (
     ConfigNotFoundError, ConfigParseError
 )
-from git_repo_jumper.services.repository import GitRepoService
+from git_repo_jumper.services.git_repo import GitRepoService
 
 
 class ConfigPathCommand:

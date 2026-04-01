@@ -1,4 +1,5 @@
 import yaml
+from typing import cast
 from pathlib import Path
 from git_repo_jumper.domain.models import (
     Config, Repo, RepoSelectorColumnWidths, ColumnWidthConfig, GitInfo
@@ -61,7 +62,7 @@ class YamlConfigStorage(BaseConfigStorage):
         # Open YAML file
         try:
             with open(self._config_path, 'r') as f:
-                data = yaml.safe_load(f)
+              data = cast(dict[str, object], yaml.safe_load(f))
         except FileNotFoundError:
             raise ConfigNotFoundError(self._config_path)
         except yaml.YAMLError as e:
